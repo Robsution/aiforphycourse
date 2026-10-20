@@ -1,7 +1,7 @@
 import numpy as np
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent / "data"
+DATA_DIR = Path(__file__).resolve().parent.parent 
 
 def read_idx(path: str | Path) -> np.ndarray:
     """reads a single idx file with ubyte datatype
@@ -40,7 +40,7 @@ def load_mnist(data_dir: str | Path = DATA_DIR) -> tuple[tuple[np.ndarray, np.nd
         _type_: tuple of tuple pairs with training and validation sets
     """
     # find path
-    path_base = Path(data_dir)
+    path_base = Path(data_dir) / "mnist_1"
     # default naming of mnist data
     files = {
         'train_images' : 'train-images-idx3-ubyte',
@@ -78,5 +78,23 @@ def load_mnist_ez(data_dir: str | Path = DATA_DIR) -> tuple[tuple[np.ndarray, np
     X_val = np.c_[np.ones(X_val.shape[0]), X_val]
     
     return (X_train, y_train), (X_val, y_val)
+
+def unpickle(file):
+    import pickle
+    with open(file, 'rb') as fo:
+        dict = pickle.load(fo, encoding='bytes')
+    return dict
     
-        
+def unpickle_ez(data_dir: str | Path = DATA_DIR) -> tuple[dict, dict]:
+    path_base = Path(data_dir) / "cifar-10-python"
+    files = [f"data_batch_{i}" for i in range(1, 6)]
+
+    batches = [unpickle(path_base / b) for b in files]
+    train = {
+        b'data': np.vstack([b[b'data'] for b in batches]),
+        b'labels': sum([b[b'labels'] for b in batches], []),
+    }
+    test = unpickle(path_base / "test_batch")
+
+    return train, test
+    

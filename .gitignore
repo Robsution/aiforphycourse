@@ -1,0 +1,9 @@
+# ignore 
+__pycache__/
+data/
+mnist/
+mnist_1/
+cifar-10-python.tar.gz
+cifar-10-python/
+*.ubyte
+*.gz

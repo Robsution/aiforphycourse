@@ -1,6 +1,0 @@
-# ignore 
-__pycache__/
-data/
-mnist/
-*.ubyte
-*.gz
