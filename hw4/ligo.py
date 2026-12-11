@@ -160,7 +160,8 @@ def run() -> None:
     _, _, directions = np.linalg.svd(train_array - train_mean, full_matrices=False)
     basis = directions[:LATENT]
     target = test_windows.numpy()
-    pca = (target - train_mean) @ basis.T @ basis + train_mean
+    scores = (target - train_mean) @ basis.T
+    pca = scores @ basis + train_mean
 
     time = (gps_start + TEST_SECONDS[0] - EVENT_GPS) + np.arange(target.size) / rate
     near_event = np.abs(time) <= 0.2

@@ -75,12 +75,15 @@ def fit(r: NDArray, z: NDArray, values: NDArray,
             error = relative_rmse(values_val, fitted)
             candidates.append((error, terms, coefficients, float(decay)))
 
-    # After numerical refinement, an extra term can shave off rounding error.
-    # Prefer the shortest expression within 1e-6 of the best validation error.
-    best_error = min(row[0] for row in candidates)
-    near_best = [row for row in candidates if row[0] <= best_error + 1e-6]
-    _, terms, coefficients, decay = min(near_best, key=lambda row: (len(row[1]), row[0]))
-    return terms, coefficients, decay
+    # Start with the most accurate fit, then look for a shorter one close to it.
+    best_error = min(error for error, *_ in candidates)
+    best_rank = (len(TERM_NAMES) + 1, float("inf"))
+    for error, terms, coefficients, decay in candidates:
+        rank = (len(terms), error)
+        if error <= best_error + 1e-6 and rank < best_rank:
+            best_rank = rank
+            best_fit = terms, coefficients, decay
+    return best_fit
 
 
 def equation(terms: tuple[int, ...], coefficients: NDArray, decay: float) -> str:

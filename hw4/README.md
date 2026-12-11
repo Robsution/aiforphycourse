@@ -6,18 +6,18 @@ I chose $2s$, $2p_z$, and $3d_{z^2}$ because their zeros look different. The $2s
 
 `wavefunctions.py` generates noiseless data from the normalized formulas. I sampled `r` uniformly from 0 to 24 and $\cos\theta$ uniformly from −1 to 1. Sampling radius directly gives the inner region more points than sampling uniformly by volume would. Sampling the cosine gives even coverage in solid angle. There are 400 training points, 200 validation points, and 1,000 test points, each drawn using a different fixed seed. The three states use the same coordinates.
 
-## 2. Searching for an equation
+## 2. Brute force search
 
-I used a small enumerative symbolic regression search in `symbolic.py`. Every candidate is a polynomial times $e^{-kr}$. The exponential makes sense for bound states, and low-order polynomial terms give the amplitude room to change sign. I used the same six terms for every state, $1$, $r$, $z$, $r^2$, $rz$, and $z^2$. The fitter receives the sampled amplitudes and searches for the terms, coefficients, and decay rate without using the state label. The general idea of enumerating expressions comes from exhaustive symbolic regression. [Bartlett et al., *Exhaustive Symbolic Regression*](https://arxiv.org/abs/2211.11461)
+I used the lecture's brute force search over short expressions (Lecture 21, PDF p. 157). In `symbolic.py`, I restricted the candidates to a polynomial times the bound-state decay $e^{-kr}$. The term library is $1$, $r$, $z$, $r^2$, $rz$, and $z^2$ for all three states.
 
 1. **Pick terms.** Try every subset with one, two, or three terms. There are 41 choices.
-2. **Fit the constants.** For each subset, try 49 decay rates from 0.05 to 1.25. At a fixed rate, each coefficient multiplies a known column, so least squares minimizes training mean squared error. Then use a bounded one-dimensional search around the best grid point to refine the rate.
+2. **Fit the constants.** For each subset, try 49 decay rates from 0.05 to 1.25. At fixed $k$, the expression is linear in the coefficients, so fit them by least squares. Then refine $k$ around the best grid point using training mean squared error.
 3. **Choose the expression.** Compute the validation error for each fitted expression. Keep the shortest one within $10^{-6}$ of the best relative validation error, breaking ties by error.
 4. **Check it on fresh points.** Use the test set once the expression is chosen. I reported both RMSE and relative RMSE, which divides RMSE by the RMS amplitude of the exact samples.
 
 ## 3. Results
 
-`analyze.py` prints the equations and test errors. The table rounds the equations for display. The metrics use the fit.
+`analyze.py` prints the equations and test errors. The table shows rounded coefficients, and the errors use the full fit.
 
 | State | Fitted expression | Test RMSE | Relative RMSE |
 | --- | --- | ---: | ---: |
@@ -43,7 +43,7 @@ I applied a 35–250 Hz Butterworth band-pass filter to each interval separately
 
 ### Model and loss
 
-The encoder goes `32 → 16 → 8` and the decoder goes `8 → 16 → 32`. Each connection learns its own piecewise-linear curve, defined by nine trainable values at fixed knots from −4 to 4. Between knots, the layer interpolates between the two nearest values. Outside the knot range, it uses the nearest endpoint. Each output sums the curves applied to the incoming values. I implemented this layer in PyTorch using linear splines so the interpolation is visible in the code. [Liu et al., *KAN: Kolmogorov–Arnold Networks*](https://arxiv.org/abs/2404.19756)
+The encoder goes `32 → 16 → 8` and the decoder goes `8 → 16 → 32`. As in Lecture 20, the activation functions live on the edges and the nodes sum their outputs. Each edge uses degree-one B-spline basis functions with nine trainable coefficients on a fixed knot grid from −4 to 4. This gives linear interpolation between knots. Inputs outside the grid are clipped to the nearest endpoint. [Liu et al., *KAN: Kolmogorov–Arnold Networks*](https://arxiv.org/abs/2404.19756)
 
 The target is the input window itself. I used mean squared error on the scaled strain and trained for 30 epochs with Adam, learning rate 0.003, and batches of 64. The bottleneck keeps eight values for each 32-sample window. I compared it with PCA trained on the same windows and keeping eight components, plus a baseline that returns zero in the scaled coordinates.
 
@@ -55,9 +55,9 @@ The target is the input window itself. I used mean squared error on the scaled s
 | 8-component PCA | 0.00884 | 0.02338 |
 | KAN autoencoder | 0.17965 | 0.03827 |
 
-The KAN training loss fell from 1.26018 in epoch 1 to 0.02440 in epoch 30. It beat the zero baseline but had higher reconstruction error than PCA, both for the full test interval and around the event. The KAN follows much of the filtered strain in the plot, although some of the sharper peaks are missed.
+The KAN training loss fell from 1.26018 to 0.02440. It missed some sharp peaks near the event, and PCA had lower test error.
 
-The target is filtered detector strain, which still contains detector noise. The errors measure how well each method reconstructs that strain. Assessing recovery of the underlying gravitational waveform would need a separate comparison.
+The target was filtered H1 strain, which still contains detector noise.
 
 ![Training loss and held-out Hanford strain near GW150914](figures/ligo_reconstruction.png)
 
