@@ -31,7 +31,7 @@ The fits recover the $2s$ node at `r = 2`, the $2p_z$ node at `z = 0`, and the $
 
 ## 4. Run it
 
-From `ai26`, run `python hw4/analyze.py` to fit the equations and save the figure. The scripts use NumPy, SciPy, and Matplotlib. `python hw4/test.py` checks the three fits and tries the search on a separate polynomial-exponential function.
+From `ai26`, run `python hw4/analyze.py` to fit the equations and save the figure. The scripts use NumPy, SciPy, and Matplotlib.
 
 ## Extra credit. KAN autoencoder on LIGO strain
 
@@ -61,6 +61,6 @@ The target was filtered H1 strain, which still contains detector noise.
 
 ![Training loss and held-out Hanford strain near GW150914](figures/ligo_reconstruction.png)
 
-`python hw4/ligo.py` runs the experiment and saves the plot. The script also needs PyTorch and h5py. It downloads the public strain file to `hw4/data/` the first time. Run `python hw4/test_ligo.py` to check the spline interpolation, model shapes, and data split.
+`python hw4/ligo.py` runs the experiment and saves the plot. The script also needs PyTorch and h5py. It downloads the public strain file to `hw4/data/` the first time.
 
 Data are from the Gravitational Wave Open Science Center, a service of the LIGO Scientific Collaboration, Virgo Collaboration, and KAGRA. The strain data are licensed under CC BY 4.0. [GWOSC data use and acknowledgements](https://gwosc.org/acknowledgement/)

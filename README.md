@@ -5,4 +5,4 @@
 - [Homework 3](hw3/README.md) covers CIFAR-10 classification and denoising, plus gradient descent on Iris.
 - [Homework 4](hw4/README.md) fits three excited hydrogen wavefunctions and uses a KAN autoencoder to reconstruct LIGO strain.
 
-Each folder has its own run instructions and results. See [CODE_HISTORY.md](CODE_HISTORY.md) for design notes.
+Each folder has its own run instructions and results.
